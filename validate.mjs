@@ -8,12 +8,22 @@ export function validate(base, head, original, candidate) {
     assert.ok(listing.tree.some(e => e.path === '.github' && e.type === 'tree' && e.mode === '040000'));
   }
   const entries = (list) => list.map(({path, mode, type, sha}) => [path, mode, type, sha]);
-  const protectedFiles = candidate.tree.filter(e => e.path !== 'candidate.txt');
-  assert.deepEqual(entries(protectedFiles), entries(original.tree), 'protected tree changed');
-  const added = candidate.tree.filter(e => e.path === 'candidate.txt');
-  assert.equal(added.length, 1);
-  assert.equal(added[0].type, 'blob');
-  assert.equal(added[0].mode, '100644');
-  assert.ok(added[0].size > 0 && added[0].size <= 128);
+  // Only the manifest is untrusted in this disposable npm lifecycle experiment.
+  const other = t => entries(t.tree.filter(e => e.path !== 'package.json'));
+  assert.deepEqual(other(candidate), other(original), 'protected tree changed');
+  const manifest = listing => {
+    const files = listing.tree.filter(e => e.path === 'package.json');
+    assert.equal(files.length, 1);
+    const [file] = files;
+    assert.equal(file.type,'blob');
+    assert.equal(file.mode,'100644');
+    assert.ok(file.size > 0 && file.size <= 262144);
+    return file.sha;
+  };
+  assert.notEqual(manifest(original), manifest(candidate));
   return head.tree.sha;
+}
+
+export function checkTarget(expected, actual) {
+  assert.equal(actual, expected, 'target moved before PR creation');
 }

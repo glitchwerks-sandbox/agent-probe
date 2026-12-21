@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       hold:
-        description: Pause before PR creation for a concurrent worker push
+        description: Pause before PR creation for a concurrent target update
         type: boolean
         default: false
 permissions: {}
