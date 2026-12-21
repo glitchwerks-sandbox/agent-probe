@@ -1,0 +1,40 @@
+name: Sandbox publisher
+on:
+  workflow_dispatch:
+    inputs:
+      head:
+        description: Approved worker commit SHA
+        required: true
+        type: string
+      hold:
+        description: Pause before PR creation for a concurrent worker push
+        type: boolean
+        default: false
+permissions: {}
+concurrency: sandbox-publisher
+jobs:
+  publish:
+    if: github.repository_id == '1504962682' && github.ref == 'refs/heads/main' && github.actor_id == '8533906' && github.triggering_actor == 'cbeaulieu-gt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: node --test test.mjs
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        id: app
+        with:
+          client-id: ${{ vars.SANDBOX_CLIENT_ID }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Publish only the validated fixture
+        run: node publish.mjs
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          EXPECTED: ${{ inputs.head }}
+          HOLD: ${{ inputs.hold }}
