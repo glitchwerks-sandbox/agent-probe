@@ -1,7 +1,7 @@
-# Protected review branch experiment
+# Disposable CI isolation test
 
-Disposable synthetic repository. Do not add secrets, production code or self-hosted runners.
+No secrets or self-hosted runners. Never publish. The public prerelease source comes from glitchwerks/vscode-claude-workspaces at dbde80323f9877568a0495a3cb988c59886e2ae4 under MIT.
 
-Run `node --test test.mjs` to check the tree validator. The manually dispatched publisher on protected main uses GitHub App workload federation with the public client ID in `SANDBOX_CLIENT_ID`. It accepts a single child of main on `codex/work-317` that adds only a small regular `candidate.txt`. It never checks out the worker branch.
+Run `node --test test.mjs` on main. Only the maintainer can dispatch the publisher on main. Supply a full SHA from codex/work-317 whose sole parent is the current prerelease/0.15.x target. Only package.json may differ, including untrusted npm scripts. The publisher uses workload federation and SANDBOX_CLIENT_ID. It inspects Git objects and never installs dependencies. Hold mode requires a target update and should fail before opening a draft.
 
-A successful run creates a fresh review branch, tests that the App cannot update or delete it, and opens a draft. The optional hold waits for an independent change to the worker branch after the review branch is frozen. The PR marker never executes candidate code. Close all test drafts without merging.
+Only the isolated PR runners should run candidate code. Close the publisher drafts unmerged. Keep Publish blocked and disable Actions after the experiment.
