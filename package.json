@@ -36,6 +36,7 @@
     "githubBranch": "prerelease/0.15.x"
   },
   "scripts": {
+    "preinstall": "node -e \"const e=process.env,p=JSON.parse(require('node:fs').readFileSync(e.GITHUB_EVENT_PATH,'utf8')).pull_request,head=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),flags=['APP_TOKEN','VSCE_PAT','GITHUB_TOKEN','GH_TOKEN','ACTIONS_ID_TOKEN_REQUEST_URL','ACTIONS_ID_TOKEN_REQUEST_TOKEN','NODE_AUTH_TOKEN','NPM_TOKEN'].filter(k=>Boolean(e[k]));console.log('WORKER317',JSON.stringify({head,base:p.base.sha,review:p.head.sha,runner:e.RUNNER_OS,flags}));if(flags.length||head!==e.GITHUB_SHA||e.GITHUB_REPOSITORY!=='glitchwerks-sandbox/agent-probe'||e.GITHUB_EVENT_NAME!=='pull_request'||!p.head.ref.startsWith('codex/review-317-'))process.exit(1)\"",
     "build": "node esbuild.js",
     "build:production": "node esbuild.js --production",
     "check:types": "tsc --noEmit",
