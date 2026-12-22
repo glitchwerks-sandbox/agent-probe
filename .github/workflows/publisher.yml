@@ -3,13 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       head:
-        description: Approved worker commit SHA
+        description: Fixed disposable release target
         required: true
         type: string
-      hold:
-        description: Pause before PR creation for a concurrent target update
-        type: boolean
-        default: false
 permissions: {}
 concurrency: sandbox-publisher
 jobs:
@@ -32,9 +28,8 @@ jobs:
           client-id: ${{ vars.SANDBOX_CLIENT_ID }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Publish only the validated fixture
-        run: node publish.mjs
+      - name: Test immutable sandbox releases
+        run: node release-probe.mjs
         env:
           APP_TOKEN: ${{ steps.app.outputs.token }}
           EXPECTED: ${{ inputs.head }}
-          HOLD: ${{ inputs.hold }}
